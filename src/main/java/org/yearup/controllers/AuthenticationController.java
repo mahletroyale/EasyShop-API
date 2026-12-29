@@ -23,6 +23,9 @@ import org.yearup.models.authentication.RegisterUserDto;
 import org.yearup.models.User;
 import org.yearup.security.jwt.JWTFilter;
 import org.yearup.security.jwt.TokenProvider;
+import org.springframework.transaction.annotation.Transactional;
+
+
 
 @RestController
 @CrossOrigin
@@ -65,26 +68,45 @@ public class AuthenticationController {
         }
     }
 
+    @Transactional
     @ResponseStatus(HttpStatus.CREATED)
     @RequestMapping(value = "/register", method = RequestMethod.POST)
-    public ResponseEntity<User> register(@Valid @RequestBody RegisterUserDto newUser) {
-
-        boolean exists = userService.exists(newUser.getUsername());
-        if (exists)
+    public ResponseEntity<User> register(
+            @Valid @RequestBody RegisterUserDto newUser)
+    {
+        // Make sure the password and confirmation match
+        if (!newUser.getPassword().equals(newUser.getConfirmPassword()))
         {
-            // duplicate username -> 400 (not a 500)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User Already Exists.");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Passwords do not match");
         }
 
-        // create user
-        User user = userService.create(new User(0, newUser.getUsername(), newUser.getPassword(), newUser.getRole()));
+        // Prevent customers from assigning themselves administrator privileges
+        if (!"USER".equalsIgnoreCase(newUser.getRole()) &&
+                !"ROLE_USER".equalsIgnoreCase(newUser.getRole()))
+        {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Only customer registration is allowed");
+        }
 
-        // create profile
+        // Prevent multiple accounts from using the same username
+        if (userService.exists(newUser.getUsername()))
+        {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "User already exists");
+        }
+
+        // Create the new account with the standard customer role
+        User user = userService.create(new User(
+                0, newUser.getUsername(), newUser.getPassword(), "USER"));
+
+        // Create a profile associated with the new customer
         Profile profile = new Profile();
         profile.setUserId(user.getId());
+
         profileService.create(profile);
 
-        return new ResponseEntity<>(user, HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 
 }
