@@ -47,9 +47,19 @@ public class TokenProvider implements InitializingBean
     @Override
     public void afterPropertiesSet()
     {
-        byte[] keyBytes = Decoders.BASE64.decode(secret);
-        this.key = Keys.hmacShaKeyFor(keyBytes);
+        // Generate a secure temporary signing key for local development
+        if (secret == null || secret.isBlank())
+        {
+            this.key = Keys.secretKeyFor(SignatureAlgorithm.HS512);
+        }
+        else
+        {
+            // Use the signing key provided through an environment variable
+            byte[] keyBytes = Decoders.BASE64.decode(secret);
+            this.key = Keys.hmacShaKeyFor(keyBytes);
+        }
     }
+
 
     public String createToken(Authentication authentication, boolean rememberMe)
     {
