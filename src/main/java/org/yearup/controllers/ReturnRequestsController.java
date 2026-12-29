@@ -84,4 +84,16 @@ public class ReturnRequestsController
     public record ReturnStatus(String status)
     {
     }
+    @PutMapping("/{returnId}/notification/read")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void markNotificationRead(
+            Principal principal,
+            @PathVariable int returnId)
+    {
+        int userId = userService.getIdByUsername(
+                principal.getName());
+
+        returnRequestService.markNotificationRead(
+                userId, returnId);
+    }
 }

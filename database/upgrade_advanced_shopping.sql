@@ -6,6 +6,10 @@ CREATE TABLE IF NOT EXISTS return_requests (
                                                reason VARCHAR(500) NOT NULL,
     request_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    refund_amount DECIMAL(20, 2) NULL,
+    refunded_at DATETIME NULL,
+    reviewed_at DATETIME NULL,
+    notification_read_at DATETIME NULL,
 
     PRIMARY KEY (return_id),
 
