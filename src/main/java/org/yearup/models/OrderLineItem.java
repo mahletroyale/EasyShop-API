@@ -86,4 +86,9 @@ public class OrderLineItem
         return salesPrice.multiply(BigDecimal.valueOf(quantity))
                 .subtract(discount);
     }
+    // Attach the product details when retrieving a previous order
+    public void setProduct(Product product)
+    {
+        this.product = product;
+    }
 }

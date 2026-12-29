@@ -9,6 +9,7 @@ import org.yearup.service.OrderService;
 import org.yearup.service.UserService;
 
 import java.security.Principal;
+import java.util.List;
 
 @RestController
 @RequestMapping("/orders")
@@ -38,5 +39,23 @@ public class OrdersController
 
         // Return the newly created order and its details
         return ResponseEntity.status(HttpStatus.CREATED).body(order);
+    }
+    // Retrieve the logged-in customer's complete order history
+    @GetMapping
+    public List<Order> getOrders(Principal principal)
+    {
+        int userId = userService.getIdByUsername(principal.getName());
+
+        return orderService.getOrdersByUserId(userId);
+    }
+
+    // Retrieve a specific order and its receipt information
+    @GetMapping("/{orderId}")
+    public Order getOrderById(Principal principal,
+                              @PathVariable int orderId)
+    {
+        int userId = userService.getIdByUsername(principal.getName());
+
+        return orderService.getOrderById(userId, orderId);
     }
 }

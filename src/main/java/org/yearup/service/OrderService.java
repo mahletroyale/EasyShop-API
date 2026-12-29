@@ -93,4 +93,48 @@ public class OrderService
 
         return order;
     }
+    // Retrieve all previous orders belonging to the current customer
+    @Transactional(readOnly = true)
+    public List<Order> getOrdersByUserId(int userId)
+    {
+        List<Order> orders =
+                orderRepository.findByUserIdOrderByDateDescOrderIdDesc(userId);
+
+        for (Order order : orders)
+        {
+            populateOrderDetails(order);
+        }
+
+        return orders;
+    }
+
+    // Retrieve a specific order while making sure it belongs to the customer
+    @Transactional(readOnly = true)
+    public Order getOrderById(int userId, int orderId)
+    {
+        Order order = orderRepository.findByOrderIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Order not found"));
+
+        populateOrderDetails(order);
+
+        return order;
+    }
+
+    // Retrieve the purchased products associated with an existing order
+    private void populateOrderDetails(Order order)
+    {
+        List<OrderLineItem> lineItems = orderLineItemRepository
+                .findByOrderIdOrderByOrderLineItemIdAsc(order.getOrderId());
+
+        for (OrderLineItem item : lineItems)
+        {
+            Product product = productRepository.findById(item.getProductId())
+                    .orElse(null);
+
+            item.setProduct(product);
+        }
+
+        order.setLineItems(lineItems);
+    }
 }
