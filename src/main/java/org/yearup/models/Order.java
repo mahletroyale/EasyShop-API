@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.LocalDate;
 
 @Entity(name = "CustomerOrder")
 @Table(name = "orders")
@@ -104,5 +105,16 @@ public class Order
         return lineItems.stream()
                 .map(OrderLineItem::getLineTotal)
                 .reduce(shippingAmount, BigDecimal::add);
+    }
+    // Calculate the return deadline based on a 30-day return policy
+    public LocalDate getReturnBy()
+    {
+        return date.toLocalDate().plusDays(30);
+    }
+
+    // Check whether the customer is still within the return window
+    public boolean isWithinReturnWindow()
+    {
+        return !LocalDate.now().isAfter(getReturnBy());
     }
 }
