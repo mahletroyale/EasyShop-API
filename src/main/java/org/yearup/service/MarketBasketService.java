@@ -77,19 +77,14 @@ public class MarketBasketService
             }
 
             double support = (double) pairCount / totalOrders;
-
             double confidence = (double) pairCount / selectedProductCount;
-
-            double productSupport =
-                    (double) productFrequency.get(productId) / totalOrders;
-
+            double productSupport = (double) productFrequency.get(productId) / totalOrders;
             double lift = confidence / productSupport;
 
             // Only recommend products with a positive purchasing association
             if (lift > 1.0)
             {
-                rules.add(new BasketRule(
-                        productId, pairCount, support, confidence, lift));
+                rules.add(new BasketRule(productId, pairCount, support, confidence, lift));
             }
         }
 
