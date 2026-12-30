@@ -215,7 +215,8 @@ public class ShoppingAssistantService
                 .distinct()
                 .toList();
 
-        // Rank products by relevance
+        // Rank filtered products by their relevance to the customer's question
+        // and select the top 30 to provide as context to the AI assistant.
         List<Product> relevant = matchingProducts.stream()
                 .sorted(Comparator.comparingInt(
                                 (Product product) ->
@@ -228,6 +229,8 @@ public class ShoppingAssistantService
                 .limit(30)
                 .toList();
 
+        // Convert the ranked products into catalog records containing only
+        // the product information needed by the AI shopping assistant.
         List<CatalogProduct> relevantProducts = relevant.stream()
                 .map(this::toCatalogProduct)
                 .toList();
