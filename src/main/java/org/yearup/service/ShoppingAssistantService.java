@@ -219,11 +219,7 @@ public class ShoppingAssistantService
         // and select the top 30 to provide as context to the AI assistant.
         List<Product> relevant = matchingProducts.stream()
                 .sorted(Comparator.comparingInt(
-                                (Product product) ->
-                                        calculateRelevance(
-                                                product,
-                                                keywords,
-                                                selectedProductId))
+                                (Product product) -> calculateRelevance(product, keywords, selectedProductId))
                         .reversed()
                         .thenComparingInt(Product::getProductId))
                 .limit(30)
