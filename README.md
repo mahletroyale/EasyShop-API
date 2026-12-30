@@ -286,8 +286,3 @@ EasyShop is an educational application intended for local demonstration.
 - Local development security settings and seeded accounts must be
   replaced before any production deployment.
 
-## Author
-
-**Mahlet Ayele**
-
-[GitHub Profile](https://github.com/mahletroyale)
